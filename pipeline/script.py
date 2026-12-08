@@ -29,16 +29,14 @@ no "[music]" cues, no emojis in narration. Every claim must be accurate and
 well established; if unsure, leave it out. Never invent statistics."""
 
 
-def write_script(cfg: dict, topic: TopicChoice) -> VideoScript:
+def build_prompt(cfg: dict, topic_block: str) -> str:
     ch, v = cfg["channel"], cfg["video"]
     words = int(v["target_length_seconds"] * 2.5)  # ~150 spoken words per minute
     learnings = "\n".join(
         f"- '{w['title']}' kept {w['stats'].get('averageViewPercentage', '?')}% of viewers"
         for w in history.top_performers(cfg["analytics"]["top_n_for_feedback"])
     ) or "- none yet"
-    prompt = f"""Topic: {topic.topic}
-Angle: {topic.angle}
-Working title: {topic.working_title}
+    return f"""{topic_block}
 Niche: {ch['niche']}  |  Audience: {ch['audience']}  |  Tone: {ch['tone']}
 Language: {ch['language']}
 Format: {v['format']} ({'vertical Short, under 60 seconds' if v['format'] == 'short' else 'landscape'})
@@ -54,4 +52,8 @@ For each scene:
   setting, camera movement, lighting and mood. One continuous shot, no
   on-screen text, no logos, no real people's names or likenesses.
 - visual_query: 2-5 generic words to find matching stock footage."""
-    return ask_structured(cfg, SYSTEM, prompt, VideoScript)
+
+
+def write_script(cfg: dict, topic: TopicChoice) -> VideoScript:
+    block = f"Topic: {topic.topic}\nAngle: {topic.angle}\nWorking title: {topic.working_title}"
+    return ask_structured(cfg, SYSTEM, build_prompt(cfg, block), VideoScript)

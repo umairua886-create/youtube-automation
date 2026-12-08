@@ -13,6 +13,7 @@ import re
 from datetime import datetime, timezone
 
 from . import analytics, history
+from .brief import read_plan, write_brief
 from .assemble import assemble, concat_audio, frame_size, render_scene, thumbnail
 from .captions import write_ass, write_srt
 from .config import OUTPUT_DIR, Secrets, load_config
@@ -27,27 +28,31 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:50] or "video"
 
 
-def make_video(cfg: dict, secrets: Secrets, topic_override: str | None, upload: bool) -> dict:
-    secrets.require("anthropic_api_key")
+def require_media_keys(cfg: dict, secrets: Secrets) -> None:
     if cfg["visuals"]["provider"] == "higgsfield":
         secrets.require("higgsfield_api_key_id", "higgsfield_api_key_secret")
     else:
         secrets.require("pexels_api_key")
 
-    # 1. research
+
+def plan_with_api(cfg: dict, secrets: Secrets, topic_override: str | None):
+    """Stages 1-2 through the Claude API (script.backend: api)."""
+    secrets.require("anthropic_api_key")
     if topic_override:
         topic = TopicChoice(topic=topic_override, angle="", working_title=topic_override,
                             why_now="manual", search_keywords=[topic_override])
     else:
         topic = choose_topic(cfg, secrets)
     print(f"[research] topic: {topic.topic}")
+    return topic, write_script(cfg, topic)
 
+
+def produce(cfg: dict, secrets: Secrets, topic: TopicChoice, script, upload: bool) -> dict:
+    """Stages 3-6: voice, visuals, assembly, upload."""
+    require_media_keys(cfg, secrets)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     work = OUTPUT_DIR / f"{stamp}-{slug(topic.topic)}"
     work.mkdir(parents=True, exist_ok=True)
-
-    # 2. script
-    script = write_script(cfg, topic)
     (work / "script.json").write_text(script.model_dump_json(indent=2), encoding="utf-8")
     print(f"[script] {script.title} ({len(script.scenes)} scenes)")
 
@@ -90,6 +95,8 @@ def main() -> None:
     p.add_argument("--topic", default=None)
     p.add_argument("--no-upload", action="store_true")
     p.add_argument("--analytics", action="store_true", help="only refresh analytics")
+    p.add_argument("--stage", choices=["all", "brief", "produce"], default="all",
+                   help="subscription mode: 'brief' before the Claude Code step, 'produce' after it")
     args = p.parse_args()
 
     cfg, secrets = load_config(args.config), Secrets.from_env()
@@ -98,8 +105,22 @@ def main() -> None:
         return
     if "TODO" in cfg["channel"]["niche"] and not args.topic:
         raise SystemExit("Set channel.niche in config/channel.yaml first (or pass --topic).")
-    for _ in range(cfg["schedule"]["videos_per_run"]):
-        print(json.dumps(make_video(cfg, secrets, args.topic, upload=not args.no_upload), indent=2))
+    upload = not args.no_upload
+    if args.stage == "brief":
+        write_brief(cfg, secrets, args.topic)
+    elif args.stage == "produce":
+        plan = read_plan()
+        print(json.dumps(produce(cfg, secrets, plan.topic, plan.script, upload), indent=2))
+    else:
+        if cfg["script"]["backend"] != "api":
+            raise SystemExit(
+                "script.backend is 'subscription': planning runs through Claude Code in GitHub Actions.\n"
+                "Locally, run --stage brief, then ask Claude Code to follow output/current/brief.md,\n"
+                "then run --stage produce. Or set script.backend: api with an ANTHROPIC_API_KEY."
+            )
+        for _ in range(cfg["schedule"]["videos_per_run"]):
+            topic, script = plan_with_api(cfg, secrets, args.topic)
+            print(json.dumps(produce(cfg, secrets, topic, script, upload), indent=2))
 
 
 if __name__ == "__main__":

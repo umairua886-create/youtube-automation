@@ -11,8 +11,8 @@ channel:
   seed_keywords: []
 
 video:
-  format: "long"            # "long" (16:9, 1920x1080) or "short" (9:16, 1080x1920, <= 60s)
-  target_length_seconds: 480
+  format: "short"           # "short" (9:16, 1080x1920) or "long" (16:9, 1920x1080)
+  target_length_seconds: 55
   fps: 30
   burn_in_captions: true
   caption_words_per_line: 4
@@ -25,6 +25,11 @@ schedule:
   publish_delay_hours: 0    # >0 uploads as private and schedules publishAt
 
 script:
+  # "subscription": Claude Code in GitHub Actions with your Claude plan
+  #                 (CLAUDE_CODE_OAUTH_TOKEN). Counts toward your plan's usage limits.
+  # "api":          Claude API, billed per token (ANTHROPIC_API_KEY).
+  backend: "subscription"
+  # The settings below apply to backend: api only.
   model: "claude-opus-5-5"
   effort: "medium"          # low | medium | high | xhigh | max
   max_tokens: 16000
@@ -45,8 +50,8 @@ visuals:
     extra_params:
       sound: "off"          # we add our own narration; sound on costs more
     # Spending cap: AI seconds per video. Scenes past the cap use Pexels stock.
-    # At ~$0.07/s (Kling 3.0 Std 720p) 60s is ~$4.30 per video.
-    max_ai_seconds_per_video: 60
+    # At ~$0.07/s (Kling 3.0 Std 720p) a fully AI 55s Short is ~$4-5.
+    max_ai_seconds_per_video: 75   # a little headroom: each scene rounds up to whole seconds
     min_duration: 3
     max_duration: 15
     style: "cinematic, photorealistic, smooth camera motion, no text, no logos, no watermarks"

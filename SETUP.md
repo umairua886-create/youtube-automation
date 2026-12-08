@@ -1,37 +1,43 @@
 # Accounts and API keys you need to create
 
 You only do this once. At the end you will have 7 values to paste into
-GitHub (step 6). Keep them private: anyone with them can post to your channel
+GitHub (step 7). Keep them private: anyone with them can post to your channel
 or spend your credits.
 
 | # | What | Pay? | Needed for |
 |---|------|------|-----------|
 | 1 | YouTube channel (verified) | Free | Somewhere to post |
 | 2 | Google Cloud project + OAuth | Free | Uploading, captions, analytics |
-| 3 | Anthropic API key | **Paid**, per use | Topic choice and scripts |
-| 4 | Higgsfield API key | **Paid**, prepaid balance | AI video clips |
+| 3 | Claude subscription token | Your existing Claude plan | Topic choice and scripts |
+| 4 | Higgsfield **API** balance + key | **Paid**, prepaid | AI video clips |
 | 5 | Pexels API key | Free | Stock footage fallback |
-| 6 | ElevenLabs API key (optional) | Free tier, then **paid** | Better-sounding voice |
+| 6 | Voice | Free (Edge voices) | Narration |
 | 7 | GitHub secrets | Free | Running it automatically |
 
-## What it costs
+## What it costs (Shorts, one a day)
 
 Prices checked December 2026. Check the linked pages before you budget.
 
-| Service | Price | Per video (estimate) |
+| Service | Price | Per Short (estimate) |
 |---|---|---|
-| [Claude API](https://platform.claude.com/) (Opus 5.5) | $4 per million input tokens, $20 per million output | about $0.10-0.30 |
-| [Higgsfield API](https://higgsfield.ai/pricing) | Prepaid balance, $5 minimum, funds last 1 year. Kling 3.0 Standard 720p, no sound: about $0.07 per second of video | about $4.30 with the default 60 AI seconds per video. A full 8-minute all-AI video would be about $34 |
-| [ElevenLabs](https://elevenlabs.io/pricing/api) (optional) | Starter $6/mo (75k characters), Creator $22/mo (275k) | An 8-minute script is about 7,000 characters, so daily long videos fit Creator; daily Shorts fit Starter |
-| Edge TTS (default voice) | Free | $0 |
+| Claude | Your existing plan, through Claude Code in GitHub Actions. Each run uses some of your plan's usage limits | $0 extra |
+| [Higgsfield API](https://higgsfield.ai/pricing) | Prepaid dollar balance, $5 minimum, funds last 1 year. Kling 3.0 Standard 720p, no sound: about $0.07 per second | about $4-5 for a fully AI 55-second Short |
+| Edge TTS (voice) | Free | $0 |
 | Pexels | Free | $0 |
 | YouTube Data + Analytics API | Free (daily quota) | $0 |
-| GitHub Actions | Private repos get 2,000 free minutes/month | One run is about 10-30 minutes, so daily posting fits |
+| GitHub Actions | Private repos get 2,000 free minutes a month | A run is about 10-25 minutes, so daily posting fits |
 
-Rough monthly total for one video a day with defaults (60 AI seconds,
-free voice): about **$130-140** (Higgsfield about $130, Claude about $6).
-The biggest lever is `visuals.higgsfield.max_ai_seconds_per_video` in
-`config/channel.yaml`. Shorts cost far less than long videos.
+Rough monthly total for one Short a day: about **$120-150**, almost all
+Higgsfield. To spend less, lower `visuals.higgsfield.max_ai_seconds_per_video`
+in `config/channel.yaml` (the rest of each Short then uses free stock
+footage), or try the cheaper `wan/v2.7/text-to-video` model.
+
+**Higgsfield plans vs the API.** The Higgsfield website plans (Pro, Ultra,
+Business and so on) and their credits only work on the website. Higgsfield
+says the API is "a separate product with separate billing" and "runs on its
+own account balance in US dollars", and a plan "changes nothing about API
+access or rates". The pipeline uses the API, so it needs an API balance. Buy
+a website plan only if you also want to make videos by hand.
 
 ---
 
@@ -95,23 +101,39 @@ Default API quota is 10,000 units/day, enough for a few uploads a day.
 The pipeline's cost per video is roughly: one upload, one caption upload,
 one thumbnail, and one search for trend research.
 
-## 3. Anthropic API key
+## 3. Claude: use your existing subscription
 
-1. Go to <https://platform.claude.com/> (the Claude Console) and create an
-   account. This is separate from a claude.ai subscription.
-2. **Settings > Billing**: add a payment method and some credits (start with $5-10).
-3. **Settings > API keys > Create key**. Name it `yt-pipeline`. Copy it now
-   (it's shown once). This is `ANTHROPIC_API_KEY`.
-4. Optional: **Settings > Limits** lets you set a monthly spend cap.
+The script and research step runs Claude Code inside GitHub Actions, signed
+in with your Claude plan (Pro, Max, Team or Enterprise), so there's no
+separate API bill. This is Anthropic's documented setup for the Claude Code
+GitHub Action.
+
+1. Install Claude Code on your computer: <https://code.claude.com/docs/en/setup>.
+2. In a terminal, run:
+   ```bash
+   claude setup-token
+   ```
+   Sign in with the Claude account that has your plan. It prints a
+   long-lived token. That's `CLAUDE_CODE_OAUTH_TOKEN`.
+3. Install the Claude GitHub App on this repo if you haven't already:
+   <https://github.com/apps/claude>.
+
+Each video uses a small share of your plan's usage limits. If you hit the
+limit, that day's run fails and the next scheduled run tries again.
+
+**Alternative: pay-per-use API key.** Set `script.backend: api` in
+`config/channel.yaml`, create a key at <https://platform.claude.com/>
+(Settings > API keys, after adding billing credits), and save it as
+`ANTHROPIC_API_KEY`. That costs about $0.10-0.30 per video.
 
 ## 4. Higgsfield API key (AI video)
 
 1. Go to <https://higgsfield.ai/> and sign up or sign in.
 2. Open the API / developer area (<https://open.higgsfield.ai/>; also
    linked from <https://docs.higgsfield.ai/>).
-3. **Add balance**: top up at least $5. API billing is a prepaid dollar
-   balance, separate from the Higgsfield app subscriptions. Only successful
-   generations are charged.
+3. **Add balance**: top up at least $5 (about $130 covers a month of daily
+   Shorts). This API balance is separate from the website plans; plan
+   credits can't pay for API calls. Only successful generations are charged.
 4. **Create an API key**. You get two parts, a **Key ID** and a **Key
    Secret**. These are `HIGGSFIELD_API_KEY_ID` and `HIGGSFIELD_API_KEY_SECRET`.
 5. The model is set in `config/channel.yaml` under `visuals.higgsfield.endpoint`
@@ -129,27 +151,19 @@ one thumbnail, and one search for trend research.
 
 ## 6. Voice (TTS)
 
-**Default: free.** The pipeline uses Microsoft Edge neural voices via
-`edge-tts`; no account or key. Change the voice in `config/channel.yaml`
-(`voice.edge_voice`). It's an unofficial endpoint, so it can occasionally break.
-
-**Upgrade: ElevenLabs** (more natural, more reliable):
-1. Sign up at <https://elevenlabs.io/>.
-2. Profile icon > **API Keys** > **Create API key**. This is `ELEVENLABS_API_KEY`.
-3. **Voices** > pick a voice > copy its **Voice ID**.
-4. In `config/channel.yaml` set `voice.provider: elevenlabs` and
-   `voice.elevenlabs_voice_id: <id>`.
-The free tier is ~10k characters/month (about 10 minutes of speech); a
-daily 8-minute video needs a paid plan.
+Nothing to set up. The pipeline uses free Microsoft Edge neural voices
+through `edge-tts`. Change the voice in `config/channel.yaml`
+(`voice.edge_voice`). It's an unofficial endpoint, so it can occasionally
+fail; ElevenLabs support is built in if you ever want to switch
+(`voice.provider: elevenlabs` plus an `ELEVENLABS_API_KEY` secret).
 
 ## 7. Put the keys into GitHub
 
 1. Open the repository on GitHub > **Settings > Secrets and variables > Actions**.
 2. Under **Secrets**, click **New repository secret** for each:
-   `ANTHROPIC_API_KEY`, `PEXELS_API_KEY`, `YOUTUBE_CLIENT_ID`,
-   `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`,
-   `HIGGSFIELD_API_KEY_ID`, `HIGGSFIELD_API_KEY_SECRET`, and
-   `ELEVENLABS_API_KEY` if you use it.
+   `CLAUDE_CODE_OAUTH_TOKEN`, `HIGGSFIELD_API_KEY_ID`,
+   `HIGGSFIELD_API_KEY_SECRET`, `PEXELS_API_KEY`, `YOUTUBE_CLIENT_ID`,
+   `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
 3. Test it: **Actions > Publish video > Run workflow**, untick "Upload",
    and give it a topic. Download the `output` artifact to watch the video.
 4. When you're happy, go to the **Variables** tab and add
@@ -160,6 +174,8 @@ daily 8-minute video needs a paid plan.
 ```bash
 cp .env.example .env      # paste the same values in
 pip install -r requirements.txt
-python -m pipeline.run --no-upload --topic "why octopuses have three hearts"
+python -m pipeline.run --stage brief --topic "why octopuses have three hearts"
+claude -p "Read output/current/brief.md and follow it exactly." --allowedTools "Read,Write"   # writes output/current/plan.json
+python -m pipeline.run --stage produce --no-upload --topic "why octopuses have three hearts"
 ```
 You also need FFmpeg installed (`brew install ffmpeg`, `winget install ffmpeg`, or `apt install ffmpeg`).

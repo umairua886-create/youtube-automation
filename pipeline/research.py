@@ -48,12 +48,12 @@ def fetch_trending(cfg: dict, secrets: Secrets) -> list[dict]:
     ]
 
 
-def choose_topic(cfg: dict, secrets: Secrets, trending: list[dict] | None = None) -> TopicChoice:
+def build_prompt(cfg: dict, secrets: Secrets, trending: list[dict] | None = None) -> str:
     ch = cfg["channel"]
     if trending is None:
         try:
             trending = fetch_trending(cfg, secrets)
-        except Exception as e:  # research is best-effort; Claude can still pick a topic
+        except (Exception, SystemExit) as e:  # research is best-effort; Claude can still pick a topic
             print(f"[research] trend fetch failed, continuing without it: {e}")
             trending = []
 
@@ -84,4 +84,11 @@ Topics we already covered (do not repeat):
 Choose one topic with real search demand that we have not covered, with a
 distinct angle rather than a copy of a trending video. search_keywords are
 3-6 short phrases for finding stock footage."""
-    return ask_structured(cfg, "You are a YouTube content strategist.", prompt, TopicChoice)
+    return prompt
+
+
+SYSTEM = "You are a YouTube content strategist."
+
+
+def choose_topic(cfg: dict, secrets: Secrets, trending: list[dict] | None = None) -> TopicChoice:
+    return ask_structured(cfg, SYSTEM, build_prompt(cfg, secrets, trending), TopicChoice)

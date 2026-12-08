@@ -18,6 +18,7 @@ class Resp:
 
 def test_budget_and_fallback(tmp_path, monkeypatch):
     cfg = load_config()
+    cfg["video"]["format"] = "short"
     cfg["visuals"]["higgsfield"]["max_ai_seconds_per_video"] = 10
     secrets = Secrets(*(["x"] * 8))
     posts, polls = [], {"n": 0}
@@ -46,4 +47,4 @@ def test_budget_and_fallback(tmp_path, monkeypatch):
     # 5s + 4s fit the 10s budget; the third scene (6s) falls back to stock
     assert [p[1]["duration"] for p in posts] == [5, 4]
     assert posts[0][0].endswith("/kling-video/v3.0/std/text-to-video")
-    assert posts[0][1]["aspect_ratio"] == "16:9" and posts[0][1]["sound"] == "off"
+    assert posts[0][1]["aspect_ratio"] == "9:16" and posts[0][1]["sound"] == "off"
