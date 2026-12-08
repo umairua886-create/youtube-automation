@@ -1,7 +1,7 @@
 # Faceless YouTube automation
 
 A hands-off pipeline that researches a topic, writes a script with Claude,
-voices it, cuts stock footage to the narration, burns in captions, uploads
+voices it, generates AI video (Higgsfield) with stock footage as fallback, burns in captions, uploads
 to YouTube with an SRT caption track and AI disclosure, and learns from
 analytics. GitHub Actions runs it on a schedule.
 
@@ -14,7 +14,7 @@ analytics. GitHub Actions runs it on a schedule.
 | 1. Research | `pipeline/research.py` | Recent top videos in the niche + our best performers; Claude picks a fresh topic |
 | 2. Script | `pipeline/script.py` | Claude writes scenes, title, description, tags, thumbnail text |
 | 3. Voice | `pipeline/tts.py` | Edge TTS (free) or ElevenLabs, per scene, with word timings |
-| 4. Visuals | `pipeline/visuals.py` | Pexels stock clip per scene |
+| 4. Visuals | `pipeline/visuals.py` | Higgsfield AI video per scene (capped per video), Pexels stock as fallback |
 | 5. Assembly | `pipeline/assemble.py`, `captions.py` | FFmpeg: crop/loop clips, narration, burned captions, thumbnail |
 | 6. Upload | `pipeline/upload.py` | YouTube Data API: video, metadata, `containsSyntheticMedia`, SRT, thumbnail |
 | 7. Analytics | `pipeline/analytics.py` | YouTube Analytics into `data/history.json`, fed back to stages 1-2 |

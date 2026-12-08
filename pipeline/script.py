@@ -10,7 +10,8 @@ from .research import TopicChoice
 
 class Scene(BaseModel):
     narration: str
-    visual_query: str  # 2-5 words to search stock footage for this scene
+    visual_prompt: str  # 1-3 sentence shot description for AI video generation
+    visual_query: str   # 2-5 words to search stock footage (fallback)
 
 
 class VideoScript(BaseModel):
@@ -47,7 +48,10 @@ What has held viewers best on this channel:
 {learnings}
 
 Write the full script as scenes of 1-3 sentences each. The first scene is the
-hook. The last scene ends with a one-line call to subscribe. Each scene's
-visual_query describes generic stock footage that fits (no people's names,
-no brands)."""
+hook. The last scene ends with a one-line call to subscribe.
+For each scene:
+- visual_prompt: one cinematic shot for an AI video model. Describe subject,
+  setting, camera movement, lighting and mood. One continuous shot, no
+  on-screen text, no logos, no real people's names or likenesses.
+- visual_query: 2-5 generic words to find matching stock footage."""
     return ask_structured(cfg, SYSTEM, prompt, VideoScript)

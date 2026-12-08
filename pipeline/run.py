@@ -28,7 +28,11 @@ def slug(s: str) -> str:
 
 
 def make_video(cfg: dict, secrets: Secrets, topic_override: str | None, upload: bool) -> dict:
-    secrets.require("anthropic_api_key", "pexels_api_key")
+    secrets.require("anthropic_api_key")
+    if cfg["visuals"]["provider"] == "higgsfield":
+        secrets.require("higgsfield_api_key_id", "higgsfield_api_key_secret")
+    else:
+        secrets.require("pexels_api_key")
 
     # 1. research
     if topic_override:
@@ -58,7 +62,7 @@ def make_video(cfg: dict, secrets: Secrets, topic_override: str | None, upload: 
     print(f"[voice] {offset:.0f}s of narration")
 
     # 4. visuals
-    clips = fetch_scene_clips([s.visual_query for s in script.scenes], topic.search_keywords, cfg, secrets, work)
+    clips = fetch_scene_clips(script.scenes, [a.duration for a in audios], topic.search_keywords, cfg, secrets, work)
 
     # 5. captions + assembly
     w, h = frame_size(cfg)

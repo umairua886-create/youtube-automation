@@ -29,7 +29,7 @@ def upload_video(video: Path, srt: Path | None, thumb: Path | None, script: Vide
         status["privacyStatus"] = "private"  # required for scheduled publishing
         status["publishAt"] = (datetime.now(timezone.utc) + timedelta(hours=delay)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    description = script.description.strip() + "\n\nStock footage: Pexels.com"
+    description = script.description.strip() + "\n\nVisuals: AI-generated and stock footage (Pexels.com). Voice: AI narration."
     body = {
         "snippet": {
             "title": script.title[:100],

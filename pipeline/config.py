@@ -24,6 +24,8 @@ class Secrets:
     anthropic_api_key: str | None
     pexels_api_key: str | None
     elevenlabs_api_key: str | None
+    higgsfield_api_key_id: str | None
+    higgsfield_api_key_secret: str | None
     youtube_client_id: str | None
     youtube_client_secret: str | None
     youtube_refresh_token: str | None
@@ -41,6 +43,8 @@ class Secrets:
             anthropic_api_key=g("ANTHROPIC_API_KEY"),
             pexels_api_key=g("PEXELS_API_KEY"),
             elevenlabs_api_key=g("ELEVENLABS_API_KEY"),
+            higgsfield_api_key_id=g("HIGGSFIELD_API_KEY_ID"),
+            higgsfield_api_key_secret=g("HIGGSFIELD_API_KEY_SECRET"),
             youtube_client_id=g("YOUTUBE_CLIENT_ID"),
             youtube_client_secret=g("YOUTUBE_CLIENT_SECRET"),
             youtube_refresh_token=g("YOUTUBE_REFRESH_TOKEN"),

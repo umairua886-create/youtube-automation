@@ -36,9 +36,21 @@ voice:
   elevenlabs_model: "eleven_multilingual_v2"
 
 visuals:
-  provider: "pexels"
-  clips_per_scene: 1
-  min_clip_width: 1280
+  provider: "higgsfield"    # "higgsfield" (AI video, paid) or "pexels" (free stock only)
+  min_clip_width: 1280      # for Pexels clips
+  higgsfield:
+    # Any Higgsfield text-to-video endpoint. Others to try:
+    #   "wan/v2.7/text-to-video"   (cheaper; also accepts resolution: 1080p)
+    endpoint: "kling-video/v3.0/std/text-to-video"
+    extra_params:
+      sound: "off"          # we add our own narration; sound on costs more
+    # Spending cap: AI seconds per video. Scenes past the cap use Pexels stock.
+    # At ~$0.07/s (Kling 3.0 Std 720p) 60s is ~$4.30 per video.
+    max_ai_seconds_per_video: 60
+    min_duration: 3
+    max_duration: 15
+    style: "cinematic, photorealistic, smooth camera motion, no text, no logos, no watermarks"
+    timeout_seconds: 900
 
 upload:
   category_id: "27"         # 27 = Education. 28 = Science & Tech, 22 = People & Blogs, 24 = Entertainment

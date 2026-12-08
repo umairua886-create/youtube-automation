@@ -1,17 +1,37 @@
 # Accounts and API keys you need to create
 
-You only do this once. At the end you will have 6 values to paste into
+You only do this once. At the end you will have 7 values to paste into
 GitHub (step 6). Keep them private: anyone with them can post to your channel
 or spend your credits.
 
-| # | What | Cost | Needed for |
+| # | What | Pay? | Needed for |
 |---|------|------|-----------|
 | 1 | YouTube channel (verified) | Free | Somewhere to post |
 | 2 | Google Cloud project + OAuth | Free | Uploading, captions, analytics |
-| 3 | Anthropic API key | Pay per use | Topic choice and scripts |
-| 4 | Pexels API key | Free | Stock footage |
-| 5 | ElevenLabs API key (optional) | Free tier, then paid | Better-sounding voice |
-| 6 | GitHub secrets | Free | Running it automatically |
+| 3 | Anthropic API key | **Paid**, per use | Topic choice and scripts |
+| 4 | Higgsfield API key | **Paid**, prepaid balance | AI video clips |
+| 5 | Pexels API key | Free | Stock footage fallback |
+| 6 | ElevenLabs API key (optional) | Free tier, then **paid** | Better-sounding voice |
+| 7 | GitHub secrets | Free | Running it automatically |
+
+## What it costs
+
+Prices checked December 2026. Check the linked pages before you budget.
+
+| Service | Price | Per video (estimate) |
+|---|---|---|
+| [Claude API](https://platform.claude.com/) (Opus 5.5) | $4 per million input tokens, $20 per million output | about $0.10-0.30 |
+| [Higgsfield API](https://higgsfield.ai/pricing) | Prepaid balance, $5 minimum, funds last 1 year. Kling 3.0 Standard 720p, no sound: about $0.07 per second of video | about $4.30 with the default 60 AI seconds per video. A full 8-minute all-AI video would be about $34 |
+| [ElevenLabs](https://elevenlabs.io/pricing/api) (optional) | Starter $6/mo (75k characters), Creator $22/mo (275k) | An 8-minute script is about 7,000 characters, so daily long videos fit Creator; daily Shorts fit Starter |
+| Edge TTS (default voice) | Free | $0 |
+| Pexels | Free | $0 |
+| YouTube Data + Analytics API | Free (daily quota) | $0 |
+| GitHub Actions | Private repos get 2,000 free minutes/month | One run is about 10-30 minutes, so daily posting fits |
+
+Rough monthly total for one video a day with defaults (60 AI seconds,
+free voice): about **$130-140** (Higgsfield about $130, Claude about $6).
+The biggest lever is `visuals.higgsfield.max_ai_seconds_per_video` in
+`config/channel.yaml`. Shorts cost far less than long videos.
 
 ---
 
@@ -84,7 +104,22 @@ one thumbnail, and one search for trend research.
    (it's shown once). This is `ANTHROPIC_API_KEY`.
 4. Optional: **Settings > Limits** lets you set a monthly spend cap.
 
-## 4. Pexels API key (stock footage)
+## 4. Higgsfield API key (AI video)
+
+1. Go to <https://higgsfield.ai/> and sign up or sign in.
+2. Open the API / developer area (<https://open.higgsfield.ai/>; also
+   linked from <https://docs.higgsfield.ai/>).
+3. **Add balance**: top up at least $5. API billing is a prepaid dollar
+   balance, separate from the Higgsfield app subscriptions. Only successful
+   generations are charged.
+4. **Create an API key**. You get two parts, a **Key ID** and a **Key
+   Secret**. These are `HIGGSFIELD_API_KEY_ID` and `HIGGSFIELD_API_KEY_SECRET`.
+5. The model is set in `config/channel.yaml` under `visuals.higgsfield.endpoint`
+   (default Kling 3.0 Standard text-to-video). The cap
+   `max_ai_seconds_per_video` keeps each video's spend predictable; scenes
+   over the cap, and any failed generations, use free Pexels footage.
+
+## 5. Pexels API key (stock footage fallback)
 
 1. Create a free account at <https://www.pexels.com/join/>.
 2. Go to <https://www.pexels.com/api/new/>, fill in the short form
@@ -92,7 +127,7 @@ one thumbnail, and one search for trend research.
 3. Your key appears on that page. This is `PEXELS_API_KEY`.
    The free limit is generous (around 200 requests/hour); one video uses ~10-20.
 
-## 5. Voice (TTS)
+## 6. Voice (TTS)
 
 **Default: free.** The pipeline uses Microsoft Edge neural voices via
 `edge-tts`; no account or key. Change the voice in `config/channel.yaml`
@@ -107,12 +142,13 @@ one thumbnail, and one search for trend research.
 The free tier is ~10k characters/month (about 10 minutes of speech); a
 daily 8-minute video needs a paid plan.
 
-## 6. Put the keys into GitHub
+## 7. Put the keys into GitHub
 
 1. Open the repository on GitHub > **Settings > Secrets and variables > Actions**.
 2. Under **Secrets**, click **New repository secret** for each:
    `ANTHROPIC_API_KEY`, `PEXELS_API_KEY`, `YOUTUBE_CLIENT_ID`,
-   `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`, and
+   `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`,
+   `HIGGSFIELD_API_KEY_ID`, `HIGGSFIELD_API_KEY_SECRET`, and
    `ELEVENLABS_API_KEY` if you use it.
 3. Test it: **Actions > Publish video > Run workflow**, untick "Upload",
    and give it a topic. Download the `output` artifact to watch the video.
