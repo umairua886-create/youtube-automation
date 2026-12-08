@@ -1,0 +1,72 @@
+name: Publish video
+
+on:
+  schedule:
+    # Daily at 14:00 UTC. Change once posting frequency is decided.
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic (skips trend research)"
+        required: false
+      upload:
+        description: "Upload to YouTube?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # to commit data/history.json back
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Scheduled runs only happen once you set the repo variable PIPELINE_ENABLED=true
+    if: github.event_name == 'workflow_dispatch' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install FFmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Run pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TOPIC: ${{ inputs.topic }}
+          UPLOAD: ${{ github.event_name == 'schedule' || inputs.upload }}
+        run: |
+          ARGS=""
+          [ -n "$TOPIC" ] && ARGS="$ARGS --topic \"$TOPIC\""
+          [ "$UPLOAD" != "true" ] && ARGS="$ARGS --no-upload"
+          eval python -m pipeline.run $ARGS
+      - name: Keep the rendered video for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: output
+          path: |
+            output/*/final.mp4
+            output/*/script.json
+            output/*/captions.srt
+            output/*/thumbnail.jpg
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save history
+        if: success()
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "pipeline-bot@users.noreply.github.com"
+          git add data/history.json
+          git diff --cached --quiet || (git commit -m "history: new video" && git push)

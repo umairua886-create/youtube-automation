@@ -1,0 +1,60 @@
+# Channel settings. Everything the pipeline decides comes from this file.
+# Fill in the TODO items once the niche, schedule and budget are decided.
+
+channel:
+  name: "TODO channel name"
+  niche: "TODO e.g. 'space facts', 'personal finance tips', 'history mysteries'"
+  audience: "general English-speaking audience"
+  language: "en"
+  tone: "curious, clear, fast-paced, no filler"
+  # Seed keywords for trend research. Leave empty to derive them from the niche.
+  seed_keywords: []
+
+video:
+  format: "long"            # "long" (16:9, 1920x1080) or "short" (9:16, 1080x1920, <= 60s)
+  target_length_seconds: 480
+  fps: 30
+  burn_in_captions: true
+  caption_words_per_line: 4
+  background_music: ""      # optional path to a royalty-free track in assets/
+
+schedule:
+  # The cron schedule lives in .github/workflows/publish.yml. This caps each run.
+  videos_per_run: 1
+  privacy_status: "public"  # public | unlisted | private
+  publish_delay_hours: 0    # >0 uploads as private and schedules publishAt
+
+script:
+  model: "claude-opus-5-5"
+  effort: "medium"          # low | medium | high | xhigh | max
+  max_tokens: 16000
+
+voice:
+  provider: "edge"          # "edge" (free, no key) or "elevenlabs"
+  edge_voice: "en-US-AndrewMultilingualNeural"
+  elevenlabs_voice_id: ""   # set when provider is elevenlabs
+  elevenlabs_model: "eleven_multilingual_v2"
+
+visuals:
+  provider: "pexels"
+  clips_per_scene: 1
+  min_clip_width: 1280
+
+upload:
+  category_id: "27"         # 27 = Education. 28 = Science & Tech, 22 = People & Blogs, 24 = Entertainment
+  made_for_kids: false
+  # YouTube's "altered or synthetic content" disclosure. Keep true for AI voice / AI visuals.
+  contains_synthetic_media: true
+  default_tags: []
+  upload_captions: true
+
+research:
+  lookback_days: 7
+  candidates_to_consider: 15
+
+analytics:
+  lookback_days: 28
+  top_n_for_feedback: 5
+
+budget:
+  monthly_usd_limit: 0      # 0 = no limit enforced yet; set once budget is decided

@@ -1,0 +1,8 @@
+.env
+client_secret*.json
+output/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
